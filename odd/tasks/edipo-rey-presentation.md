@@ -1,7 +1,7 @@
 # Edipo rey presentation
 
 Objective: interactive HTML/CSS/JS presentation of Sophocles' *Edipo rey* for a 10–15 minute school talk, following `docs/SDD_Edipo_rey.md`.
-Branch: `main` (user: commits go straight to main) · Delivery: local repo, no remote yet · Test runner: `node --test` (Node 24, no dependencies).
+Branch: `main` (user: commits go straight to main) · Delivery: public repo `Salchichon057/edipo-rey-presentacion`, GitHub Pages from `main` · Test runner: `node --test` (Node 24, no dependencies).
 
 ## Specs
 
@@ -29,11 +29,12 @@ Source of truth: `docs/SDD_Edipo_rey.md` (verbatim copy of the SDD from the Chat
 | T2 | S5 | inline | done | v1 commit · controller tests in the same RED → GREEN run |
 | T3 | S4, S5 | inline | done (superseded by T5–T9) | v1 commit · browser 1500×726: no overflow on 13 screens with every step revealed |
 | T4 | S6, S7 | inline | reopened → T9 | L3 changed the design |
-| T5 | S9 | inline | done | `map.js` + `tests/map.test.js` 6/6; mutation check: moving Tebas to sea or a sea waypoint to land fails · commit 58a6e82 |
-| T6 | S9, S13 | inline | done | `map-view.js`: SVG map, GSAP camera that fits places and labels, masked route reveal, traveller, anchored card · GSAP commit f6242fe |
+| T5 | S9 | inline | done | `map.js` + `tests/map.test.js` 6/6; mutation check: moving Tebas to sea or a sea waypoint to land fails · commit 8cdc9e2 |
+| T6 | S9, S13 | inline | done | `map-view.js`: SVG map, GSAP camera that fits places and labels, masked route reveal, traveller, anchored card · GSAP commit 7577e1a |
 | T7 | S9, S10 | inline | done | scenes, `sceneFor`, new layout · RED 27/33 → GREEN 34/34 · browser 1500×726: 0 px overflow on every state of 13 screens; cold frames ≤ 42 ms; card at 0.91 s on every screen |
 | T8 | S11 | delegated (browser in parallel while the parent codes) | done | 6/6 illustrations, no text artifacts, WebP 155–316 KB |
 | T9 | S6, S12 | inline + design skills | done | critique, a11y and UX copy findings fixed (L7); SDD walk: index 2 → 10 → 7, double click advances once, re-entry starts at step 0, 360 px one column, print guide 13 screens 13:45 |
+| T10 | L8 | inline | done | presenter guide PDF, 18 pages checked visually · commit ab73fdd |
 
 Route evidence (T5–T9): one presentation, shared slide model, so the parent writes inline. T8 runs in a background agent only because driving ChatGPT in the browser blocks for minutes and is independent of the code. Risk: item 5 (new vendored dependency) → one independent verifier at the feature end.
 
@@ -49,4 +50,4 @@ Por eso te dije que usaras el GPT si necesitabas ilustraciones nuevas"
 - **L5 (2026-12-10, user):** "Claro y si es necesario usar otra tec, también lo hacemos así que dale nomás con todo ello, sin miedo"
 - **L6 (2026-12-10, user):** "gpt-images se guardarán acá" → `gpt-images/` is gitignored (originals, 1536×1024 PNG, ~3.5 MB each); `assets/*.webp` are 1200 px WebP made with ffmpeg (q 82).
 - **L7 (verification and design review):** Cold first paint of each scene froze frames for up to 1 s (contexto 1006 ms, sofocles 832 ms) because the dimmed cover animated opacity on the whole SVG while the camera zoomed; moving the dimming to a compositor-only overlay, tight mask regions, a flat card shadow and `lagSmoothing(0)` brought cold frames to ≤ 42 ms and the card to 0.91 s. Critique: the card covered the Citerón label → the camera now fits labels too and Citerón uses a short label; the exile arrow fell under the card → travelled routes and the caption are framed, and «El final» zooms on Tebas. Accessibility: map labels raised to ≥ 4.5:1 (regions were 2.49:1); reduced motion skips camera and route animations. UX copy: the map says «Pide el destierro», the same term as the panel. SDD title kept for «lecturas»; the overflowing tab texts were shortened instead.
-- **L8 (2026-12-10, user):** "Si y también quiero que me hagas un pdf con lo que van a decir por cada slide que tenemos, recuerda que es entre 10 a 15, creo que en el del papa tenemos algo similar" → local paths scrubbed from the whole history with `git filter-branch` (only this file changed, 2 lines) and force-pushed; repo public, Pages live. Presenter guide built like papa-canva's: `odd/guide/build-guide.cjs` reads `slides.js` and `map.js`, adds background with source numbers, map cues, cautions from the SDD table and optional anecdotes from the play; 18 A4 pages (intro, time plan 13:45 with a 11:30 short version, story map, 13 screens, glossary, sources). Checked every page visually; fixed overlapping route badges, letterboxed map, double punctuation and a mid-sentence button chip. PDF stays out of git.
+- **L8 (2026-12-10, user):** "Si y también quiero que me hagas un pdf con lo que van a decir por cada slide que tenemos, recuerda que es entre 10 a 15, creo que en el del papa tenemos algo similar" → local paths scrubbed from the whole history with `git filter-branch` (only this file changed, 2 lines) and force-pushed (commit ids changed; the table uses the new ones); repo public, Pages live. Presenter guide built like papa-canva's: `odd/guide/build-guide.cjs` reads `slides.js` and `map.js`, adds background with source numbers, map cues, cautions from the SDD table and optional anecdotes from the play; 18 A4 pages (intro, time plan 13:45 with a 11:30 short version, story map, 13 screens, glossary, sources). Checked every page visually; fixed overlapping route badges, letterboxed map, double punctuation and a mid-sentence button chip. PDF stays out of git.
