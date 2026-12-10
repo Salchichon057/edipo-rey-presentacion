@@ -3,7 +3,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 
-const { createDeck, parseHash, keyAction, NAV_GUARD_MS } = require('../app.js');
+const { createDeck, parseHash, keyAction, sceneFor, NAV_GUARD_MS } = require('../app.js');
 const { slides } = require('../slides.js');
 
 function setup(options) {
@@ -171,4 +171,47 @@ test('keyAction maps presenter keys and respects focused controls', () => {
   assert.equal(press('ArrowRight', body, { ctrlKey: true }), null);
   assert.equal(press('ArrowRight', body, { metaKey: true }), null);
   assert.equal(press('Escape', element('BUTTON', { role: 'tab' })), 'close');
+});
+
+function slide(id) {
+  return slides.find((candidate) => candidate.id === id);
+}
+
+test('sceneFor accumulates revealed steps and travels only the newest one', () => {
+  const witnesses = slide('testigos');
+  const start = sceneFor(witnesses, 0);
+  assert.deepEqual(start.travel, []);
+  assert.ok(!start.routes.includes('mensajero'));
+
+  const messenger = sceneFor(witnesses, 1);
+  assert.deepEqual(messenger.travel, ['mensajero']);
+  assert.equal(messenger.card.image, witnesses.interaction.items[0].map.card.image);
+
+  const ending = sceneFor(witnesses, 3);
+  assert.deepEqual(ending.travel, []);
+  ['mensajero', 'pastor', 'layo', 'llegada'].forEach((id) => assert.ok(ending.routes.includes(id), id));
+  assert.equal(new Set(ending.routes).size, ending.routes.length);
+});
+
+test('sceneFor shows only the selected tab and keeps the slide base', () => {
+  const readings = slide('lecturas');
+  const colonus = sceneFor(readings, 1);
+  assert.deepEqual(colonus.travel, ['colono']);
+  const calderon = sceneFor(readings, 2);
+  assert.deepEqual(calderon.travel, []);
+  assert.ok(!calderon.routes.includes('colono'));
+  assert.equal(calderon.card.at, undefined);
+});
+
+test('sceneFor marks the cover and the closing screens as dimmed backdrops', () => {
+  assert.equal(sceneFor(slide('portada'), 0).dim, true);
+  assert.equal(sceneFor(slide('fuentes'), 0).dim, true);
+  assert.equal(sceneFor(slide('cruce'), 0).dim, false);
+});
+
+test('sceneFor lets a step lift the dimmed backdrop', () => {
+  const closing = slide('actualidad');
+  assert.equal(sceneFor(closing, 0).dim, true);
+  assert.equal(sceneFor(closing, 1).dim, false);
+  assert.deepEqual(sceneFor(closing, 2).travel, ['salida']);
 });

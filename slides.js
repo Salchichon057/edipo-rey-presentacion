@@ -82,6 +82,49 @@
     },
   ];
 
+  /* Map vocabulary: places and routes come from map.js. */
+  var LOOP_PLACES = ['delfos', 'tebas', 'corinto', 'citeron'];
+  var LOOP = ['pastor', 'mensajero', 'oraculo', 'huida', 'llegada'];
+
+  var cards = {
+    atenas: { image: 'assets/atenas.webp', alt: 'Público reunido en un teatro griego.' },
+    suplica: { image: 'assets/suplica.webp', alt: 'Habitantes de Tebas ante el palacio.' },
+    sofocles: { image: 'assets/sofocles.webp', alt: 'Recreación de Sófocles con un rollo.' },
+    delfos: { image: 'assets/delfos.webp', alt: 'Un enviado con corona de laurel consulta a la sacerdotisa de Delfos.' },
+    esfinge: { image: 'assets/esfinge.webp', alt: 'Edipo joven frente a la Esfinge, con las murallas de Tebas al fondo.' },
+    tiresias: { image: 'assets/tiresias.webp', alt: 'Edipo interroga al adivino Tiresias.' },
+    cruce: { image: 'assets/cruce.webp', alt: 'Tres caminos se encuentran junto a una rueda de carro.' },
+    citeron: { image: 'assets/citeron.webp', alt: 'En el monte Citerón, un pastor tebano entrega un bebé a un pastor de Corinto.' },
+    testigos: { image: 'assets/testigos.webp', alt: 'El mensajero y el pastor comparecen ante Edipo.' },
+    broches: { image: 'assets/broches.webp', alt: 'Broches sobre los escalones vacíos del palacio.' },
+    coro: { image: 'assets/coro.webp', alt: 'Integrantes del coro vistos de perfil.' },
+    mascara: { image: 'assets/mascara.webp', alt: 'Máscara trágica con una grieta junto al ojo.' },
+    antigona: { image: 'assets/antigona.webp', alt: 'Recreación simbólica de Antígona con una urna.' },
+    colono: { image: 'assets/colono.webp', alt: 'Edipo anciano, guiado del brazo por Antígona, llega a un olivar con la Acrópolis al fondo.' },
+    segismundo: { image: 'assets/segismundo.webp', alt: 'Un joven encadenado en una celda mira las estrellas por una ventana enrejada.' },
+    hamlet: { image: 'assets/hamlet-freud.webp', alt: 'Un joven sostiene una calavera junto a un libro abierto y una lámpara.' },
+  };
+
+  function card(name, at, caption) {
+    var result = { image: cards[name].image, alt: cards[name].alt };
+    if (at) result.at = at;
+    if (caption) result.caption = caption;
+    return result;
+  }
+
+  var timeline = {
+    start: 500,
+    end: 400,
+    events: [
+      { id: 'nace', year: 496, label: 'Nace Sófocles' },
+      { id: 'samos', year: 440, label: 'Estratega en Samos' },
+      { id: 'guerra', year: 431, label: 'Guerra del Peloponeso' },
+      { id: 'epidemia', year: 430, label: 'Epidemia en Atenas' },
+      { id: 'obra', from: 450, to: 400, label: 'Edipo rey · fecha incierta' },
+      { id: 'muere', year: 406, label: 'Muere Sófocles' },
+    ],
+  };
+
   var slides = [
     {
       id: 'portada',
@@ -90,15 +133,14 @@
       title: 'Edipo rey',
       subtitle: 'Sófocles · tragedia griega',
       lead: '¿Qué ocurre cuando la persona que dirige una investigación resulta ser la persona que busca?',
-      image: 'assets/mascara.webp',
-      alt: 'Máscara trágica con una grieta junto al ojo.',
+      map: { focus: LOOP_PLACES, routes: LOOP, active: ['tebas'], dim: true },
       notes: {
         minutes: 0.5,
         say: [
           'Saludar y presentar al grupo.',
           'Leer la pregunta en voz alta y hacer una pausa breve.',
+          'En el mapa: el círculo que se ve detrás es el viaje de Edipo. Empieza y termina en Tebas; durante la exposición lo vamos a reconstruir.',
           '«En Tebas todos miran al rey esperando una respuesta. Vamos a seguir cómo cambia esa mirada».',
-          'Anunciar el recorrido: contexto, autor, reseña, análisis y cómo se lee la obra hoy.',
         ],
         bridge: 'Para entender esa mirada, primero veamos quién miraba: el público de Atenas.',
       },
@@ -109,6 +151,8 @@
       aspect: 'contexto',
       title: 'Atenas mira a Tebas',
       lead: 'Dos ciudades y dos tiempos: el público vivía en Atenas; la historia sucede en la Tebas del mito.',
+      timeline: ['guerra', 'epidemia', 'obra'],
+      map: { focus: ['atenas', 'tebas'], routes: ['mirada'] },
       interaction: {
         type: 'tabs',
         label: 'Elegir ciudad',
@@ -117,23 +161,21 @@
             label: 'Atenas',
             heading: 'Público del siglo V a. C.',
             text: 'El teatro era un acto cívico en las fiestas de Dioniso. La ciudad vivía una guerra y, desde el 430 a. C., una epidemia.',
-            image: 'assets/atenas.webp',
-            alt: 'Público reunido en un teatro griego.',
+            map: { active: ['atenas'], card: card('atenas', 'atenas') },
           },
           {
             label: 'Tebas',
             heading: 'Ciudad del mito',
             text: 'Una peste arrasa la ciudad. Los habitantes suplican ayuda al rey Edipo y esperan la respuesta del oráculo.',
-            image: 'assets/suplica.webp',
-            alt: 'Habitantes de Tebas ante el palacio.',
+            map: { active: ['tebas'], card: card('suplica', 'tebas') },
           },
         ],
       },
       notes: {
         minutes: 1.25,
         say: [
-          'Distinguir dos planos: los espectadores vivían en la Atenas clásica; la acción ocurre en la Tebas mítica.',
-          '«Atenas»: la obra se estrenó en la segunda mitad del siglo V a. C.; la fecha exacta es incierta. El teatro reunía a toda la comunidad en las fiestas de Dioniso.',
+          'Distinguir dos planos: los espectadores vivían en la Atenas clásica; la acción ocurre en la Tebas mítica. En el mapa, Atenas «mira» a Tebas.',
+          '«Atenas»: la obra se estrenó en la segunda mitad del siglo V a. C.; la fecha exacta es incierta (por eso en la línea de tiempo es una franja, no un punto). El teatro reunía a toda la comunidad en las fiestas de Dioniso.',
           'Atenas estaba en guerra (la guerra del Peloponeso) y desde el 430 a. C. sufrió una epidemia. Es un contexto posible de cómo el público recibió la obra.',
           '«Tebas»: la tragedia empieza con una ciudad enferma que pide ayuda a su rey.',
           '«La peste pudo resonar entre los espectadores. No sabemos qué inspiró exactamente a Sófocles».',
@@ -146,14 +188,9 @@
       id: 'sofocles',
       aspect: 'autor',
       title: 'Sófocles y la escena',
-      points: [
-        'Colono, hacia 496 · muere hacia 406 a. C.',
-        'Estratega y dramaturgo',
-        'Más de 120 obras; se conservan siete tragedias',
-      ],
-      image: 'assets/sofocles.webp',
-      alt: 'Recreación de Sófocles con un rollo.',
-      caption: 'Recreación ilustrada',
+      points: ['Colono, hacia 496 · muere hacia 406 a. C.', 'Estratega y dramaturgo', 'Más de 120 obras; se conservan siete tragedias'],
+      timeline: ['nace', 'samos', 'obra', 'muere'],
+      map: { focus: ['colono', 'atenas', 'tebas'], active: ['colono'], card: card('sofocles', 'colono', 'Colono · recreación ilustrada') },
       interaction: {
         type: 'steps',
         label: 'Innovaciones de Sófocles',
@@ -171,13 +208,13 @@
       notes: {
         minutes: 1,
         say: [
-          'Sófocles nació en Colono, cerca de Atenas, hacia el 496 a. C. y murió hacia el 406 a. C.: vivió casi todo el siglo V.',
+          'Sófocles nació en Colono, junto a Atenas, hacia el 496 a. C. y murió hacia el 406 a. C.: vivió casi todo el siglo V.',
           'No solo escribía teatro: fue tesorero y estratega durante la guerra de Samos, junto a Pericles.',
           'Se le atribuyen más de 120 obras, entre ellas dramas satíricos. Se conservan siete tragedias completas.',
           '«Tercer actor»: «Pensemos en el interrogatorio final: Edipo pregunta, el mensajero identifica al pastor y el pastor se resiste. Tres voces sostienen la tensión».',
           '«Otras innovaciones»: la pintura escénica la menciona Aristóteles; el coro de quince miembros lo atribuye la tradición.',
         ],
-        bridge: 'Veamos cómo usa esas voces en Edipo rey.',
+        bridge: 'Veamos cómo usa esas voces en Edipo rey. Volvemos a Tebas.',
       },
       refs: [4, 5, 6],
     },
@@ -186,8 +223,7 @@
       aspect: 'resena',
       title: 'La ciudad pide ayuda',
       points: ['Una peste asola Tebas.', 'Creonte regresa de Delfos.', 'El crimen de Layo sigue sin castigo.'],
-      image: 'assets/suplica.webp',
-      alt: 'Habitantes de Tebas ante el palacio.',
+      map: { focus: ['tebas', 'delfos'], active: ['tebas'], card: card('suplica', 'tebas') },
       interaction: {
         type: 'steps',
         label: 'Inicio de la investigación',
@@ -195,10 +231,12 @@
           {
             label: 'El encargo',
             text: 'El oráculo ordena purificar la ciudad: castigar o expulsar a quien mató al rey Layo.',
+            map: { travel: ['creonte'], active: ['delfos'], card: card('delfos', 'delfos') },
           },
           {
             label: 'La maldición',
             text: 'Edipo maldice al culpable, sea quien sea, y promete encontrarlo.',
+            map: { active: ['tebas'], card: card('esfinge', 'tebas', 'Tebas · el rey que venció a la Esfinge') },
           },
         ],
       },
@@ -206,7 +244,7 @@
         minutes: 0.75,
         say: [
           'Antes de que empiece la obra, Edipo ya envió a Creonte, su cuñado, a consultar el oráculo de Apolo en Delfos.',
-          '«El encargo»: Creonte vuelve con el mandato de purificar la ciudad castigando o expulsando al responsable de la muerte de Layo, el rey anterior.',
+          '«El encargo»: en el mapa, el viaje de Creonte. Vuelve con el mandato de purificar la ciudad castigando o expulsando al responsable de la muerte de Layo, el rey anterior.',
           '«La maldición»: Edipo promete investigar y maldice al asesino.',
           '«Quien había resuelto el enigma de la Esfinge promete resolver otro. Esta vez él mismo queda comprendido en su sentencia».',
         ],
@@ -219,8 +257,7 @@
       aspect: 'resena',
       title: 'Una acusación incómoda',
       lead: 'Tiresias acusa al rey. Edipo sospecha de Creonte.',
-      image: 'assets/tiresias.webp',
-      alt: 'Edipo interroga al adivino Tiresias.',
+      map: { focus: ['tebas', 'delfos'], routes: ['creonte'], active: ['tebas'], card: card('tiresias', 'tebas') },
       interaction: {
         type: 'tabs',
         label: 'Alternar entre lo que Edipo oye y lo que concluye',
@@ -232,6 +269,7 @@
           {
             label: 'Lo que concluye',
             text: 'Edipo cree que Creonte y Tiresias conspiran para quitarle el trono. No tiene pruebas.',
+            map: { active: ['tebas', 'delfos'] },
           },
         ],
       },
@@ -240,7 +278,7 @@
         say: [
           'Tiresias es el adivino ciego de Tebas. Al principio no quiere hablar.',
           '«Lo que oye»: ante la presión de Edipo, Tiresias lo señala como el culpable.',
-          '«Lo que concluye»: Edipo convierte la acusación en sospecha de conspiración y acusa a Creonte. Creonte pide ser oído.',
+          '«Lo que concluye»: Edipo convierte la acusación en sospecha de conspiración y acusa a Creonte, el mismo que trajo el mensaje de Delfos. Creonte pide ser oído.',
         ],
         ask: '«Tiresias señala a Edipo. El rey convierte la acusación en sospecha de conspiración. ¿Qué prueba tiene de ese complot?» Esperar una respuesta breve: ninguna.',
         bridge: 'Yocasta intenta calmar la discusión… y sin querer aporta una pista.',
@@ -252,8 +290,7 @@
       aspect: 'resena',
       title: 'El cruce de caminos',
       lead: 'Una coincidencia obliga al investigador a mirar su propia historia.',
-      image: 'assets/cruce.webp',
-      alt: 'Tres caminos se encuentran junto a una rueda de carro.',
+      map: { focus: ['tebas', 'delfos', 'cruce'], active: ['cruce'], card: card('cruce', 'cruce') },
       interaction: {
         type: 'steps',
         label: 'Dos recuerdos',
@@ -261,10 +298,12 @@
           {
             label: 'Recuerdo de Yocasta',
             text: 'Según se contó, unos asaltantes mataron a Layo donde se cruzan tres caminos.',
+            map: { travel: ['layo'] },
           },
           {
             label: 'Recuerdo de Edipo',
             text: 'Durante un viaje, en un cruce así, Edipo mató a un hombre tras una pelea.',
+            map: { focus: ['tebas', 'delfos', 'corinto'], travel: ['oraculo', 'huida'] },
           },
         ],
       },
@@ -272,12 +311,12 @@
         minutes: 1,
         say: [
           'Yocasta, esposa de Edipo y viuda de Layo, quiere demostrar que los oráculos fallan: a Layo le habían anunciado que moriría a manos de su hijo, pero lo mataron unos asaltantes.',
-          '«Recuerdo de Yocasta»: el detalle que importa es el lugar, un cruce de tres caminos.',
-          '«Recuerdo de Edipo»: él recuerda una pelea en un cruce durante su viaje, en la que mató a un hombre.',
+          '«Recuerdo de Yocasta»: en el mapa, Layo sale de Tebas hacia Delfos y muere en un cruce de tres caminos.',
+          '«Recuerdo de Edipo»: él cuenta que dejó Corinto, consultó a Delfos y, huyendo, mató a un hombre en un cruce. Los dos recorridos se encuentran en el mismo punto.',
           'Queda una salida: el único testigo habló de varios asaltantes. Edipo manda llamarlo.',
           '«Por primera vez una coincidencia concreta obliga al investigador a examinar su propia historia».',
         ],
-        bridge: 'Entonces llegan dos testigos, desde dos ciudades distintas.',
+        bridge: 'Entonces llegan dos testigos, desde dos lugares distintos.',
       },
       refs: [1],
     },
@@ -285,8 +324,12 @@
       id: 'testigos',
       aspect: 'resena',
       title: 'Los dos testigos',
-      image: 'assets/testigos.webp',
-      alt: 'El mensajero y el pastor comparecen ante Edipo.',
+      map: {
+        focus: LOOP_PLACES,
+        routes: ['layo', 'oraculo', 'huida', 'llegada'],
+        active: ['tebas'],
+        card: card('testigos', 'tebas'),
+      },
       interaction: {
         type: 'steps',
         label: 'Interrogatorio final',
@@ -295,18 +338,19 @@
             label: 'Mensajero',
             heading: 'Corinto',
             text: 'Pólibo no era el padre biológico de Edipo: el mensajero lo llevó de bebé a Corinto.',
+            map: { travel: ['mensajero'], active: ['citeron', 'corinto'], card: card('citeron', 'citeron') },
           },
           {
             label: 'Pastor',
             heading: 'Tebas',
             text: 'El pastor confirma que aquel niño procedía de la casa de Layo.',
+            map: { travel: ['pastor'], active: ['tebas', 'citeron'], card: card('testigos', 'tebas') },
           },
           {
             label: 'Desenlace',
             heading: 'Palacio',
             text: 'Yocasta muere. Edipo se ciega con los broches de ella y pide el destierro.',
-            image: 'assets/broches.webp',
-            alt: 'Broches sobre los escalones vacíos del palacio.',
+            map: { active: ['tebas'], card: card('broches', 'tebas') },
           },
         ],
       },
@@ -314,9 +358,9 @@
         minutes: 1.5,
         say: [
           'Llega un mensajero de Corinto: Pólibo, el rey que Edipo creía su padre, ha muerto. Edipo siente alivio.',
-          '«Mensajero»: para tranquilizarlo, el mensajero le revela que Pólibo no era su padre biológico; él mismo recibió al bebé de un pastor tebano.',
+          '«Mensajero»: para tranquilizarlo, el mensajero le revela que Pólibo no era su padre biológico; él mismo recibió al bebé de un pastor en el monte Citerón.',
           'Yocasta comprende antes que nadie e intenta frenar las preguntas.',
-          '«Pastor»: presionado, el pastor confirma que el niño venía de la casa de Layo.',
+          '«Pastor»: presionado, el pastor confirma que el niño venía de la casa de Layo. En el mapa, el círculo se cierra: el viaje empezó y terminó en Tebas.',
           '«Desenlace»: un servidor relata la muerte de Yocasta. Edipo se ciega con los broches de ella y pide partir. Creonte quiere consultar al dios: el destierro no se ejecuta en escena.',
           '«El mensajero viene a aliviar un temor y abre uno mayor».',
         ],
@@ -329,19 +373,20 @@
       aspect: 'analisis',
       title: 'Cómo está construida la tragedia',
       sequence: ['Prólogo', 'Párodos', 'Cuatro episodios con sus cantos', 'Éxodo'],
-      image: 'assets/coro.webp',
-      alt: 'Integrantes del coro vistos de perfil.',
+      map: { focus: LOOP_PLACES, routes: LOOP.concat(['layo']) },
       interaction: {
         type: 'tabs',
         label: 'Hechos antes del telón y en escena',
         items: [
           {
             label: 'Antes del telón',
-            text: 'Abandono del bebé · adopción en Corinto · pelea en el cruce · boda con Yocasta.',
+            text: 'Los números siguen el orden de los hechos: abandono, adopción, oráculo, cruce y llegada a Tebas.',
+            map: { numbers: 'chronology' },
           },
           {
             label: 'En escena',
-            text: 'Súplica · interrogatorios · reconocimiento · consecuencias.',
+            text: 'Los números siguen el orden en que se descubren: la investigación recorre el viaje hacia atrás.',
+            map: { numbers: 'discovery', active: ['tebas'], card: card('coro', 'tebas', 'Tebas · el coro comenta la acción') },
           },
         ],
       },
@@ -349,9 +394,9 @@
         minutes: 1,
         say: [
           'La obra se divide en prólogo, párodos (entrada del coro), cuatro episodios, cada uno seguido de un canto del coro (estásimo), y éxodo.',
+          '«Antes del telón»: lo decisivo ocurrió años antes: abandono en el Citerón, adopción en Corinto, oráculo, cruce y llegada a Tebas (y el matrimonio con Yocasta).',
+          '«En escena»: vemos súplica, interrogatorios, reconocimiento y consecuencias. La investigación descubre el viaje en orden inverso: por eso se habla de una estructura retrospectiva.',
           'El coro, formado por ancianos de Tebas, comenta y reacciona ante lo que ocurre.',
-          '«Antes del telón»: lo decisivo ocurrió años antes: abandono, adopción, cruce y matrimonio.',
-          '«En escena»: vemos la investigación que reconstruye esos hechos. Por eso se habla de una estructura retrospectiva.',
           '«El encuentro del cruce nunca se representa ante el público. Cambia lo que los personajes saben acerca de él».',
         ],
         bridge: 'Ahora miremos a los personajes por lo que hacen, no por etiquetas.',
@@ -361,9 +406,9 @@
     {
       id: 'personajes',
       aspect: 'analisis',
-      layout: 'text',
       title: 'Quién es quién',
       lead: 'Cada rasgo, respaldado por una acción.',
+      map: { focus: LOOP_PLACES },
       interaction: {
         type: 'tabs',
         label: 'Elegir personaje',
@@ -372,32 +417,48 @@
             label: 'Edipo',
             heading: 'Decidido e impulsivo',
             text: 'Investiga para salvar la ciudad, pero acusa a Creonte sin pruebas.',
+            map: { routes: LOOP, active: ['tebas'] },
           },
           {
             label: 'Creonte',
             heading: 'Prudente',
             text: 'Ante la acusación, pide ser oído y razona su defensa.',
+            map: { routes: ['creonte'], active: ['tebas', 'delfos'] },
           },
           {
             label: 'Tiresias',
             heading: 'Sabe y calla',
             text: 'Al principio se resiste a hablar; presionado, dice lo que sabe.',
+            map: { active: ['tebas'] },
           },
           {
             label: 'Yocasta',
             heading: 'Comprende antes',
             text: 'Intenta frenar las preguntas cuando entiende hacia dónde llevan.',
+            map: { routes: ['layo'], active: ['tebas', 'cruce'] },
+          },
+          {
+            label: 'Mensajero',
+            heading: 'Quiere ayudar',
+            text: 'Trae lo que cree una buena noticia y termina revelando la adopción.',
+            map: { routes: ['mensajero'], active: ['citeron', 'corinto'] },
+          },
+          {
+            label: 'Pastor',
+            heading: 'Se resiste',
+            text: 'No quiere hablar; amenazado, confirma el origen del niño.',
+            map: { routes: ['pastor'], active: ['tebas', 'citeron'] },
           },
         ],
       },
       notes: {
-        minutes: 1,
+        minutes: 1.25,
         say: [
-          'La idea es no poner etiquetas sin más, sino mostrar qué hace cada uno en la obra.',
+          'La idea es no poner etiquetas sin más, sino mostrar qué hace cada uno. El mapa marca dónde actúa cada personaje.',
           '«Edipo»: su insistencia cumple un deber público, salvar Tebas, pero también lo lleva a acusar sin pruebas. Llamarlo soberbio es una lectura posible y discutible: no explica sola la tragedia.',
-          '«Creonte»: pide ser escuchado antes de ser condenado.',
-          '«Tiresias»: es adivino; sabe la verdad y al principio no quiere decirla.',
+          '«Creonte»: pide ser escuchado antes de ser condenado. «Tiresias»: sabe la verdad y al principio no quiere decirla.',
           '«Yocasta»: cuando comprende el alcance de las preguntas, intenta detenerlas. Decir que lo hace para proteger la estabilidad política sería una inferencia nuestra, no algo que diga la obra.',
+          '«Mensajero» y «Pastor»: los dos testigos que, sin quererlo, cierran el círculo.',
         ],
         bridge: 'Estos personajes ven y saben cosas distintas. De eso trata la siguiente pantalla.',
       },
@@ -408,6 +469,7 @@
       aspect: 'analisis',
       title: 'Ver, saber y responder',
       lead: 'Tiresias carece de vista y sabe. Edipo ve y tarda en comprender.',
+      map: { focus: LOOP_PLACES },
       interaction: {
         type: 'tabs',
         label: 'Conceptos de la tragedia',
@@ -415,20 +477,17 @@
           {
             label: 'Ironía trágica',
             text: 'El público sabe más que el personaje: la maldición de Edipo alcanza a quien la pronuncia.',
-            image: 'assets/tiresias.webp',
-            alt: 'Edipo interroga al adivino Tiresias.',
+            map: { focus: ['tebas', 'delfos'], active: ['tebas'], card: card('tiresias', 'tebas') },
           },
           {
             label: 'Peripecia',
             text: 'Un giro al contrario: el mensaje que debía tranquilizar a Edipo invierte su efecto.',
-            image: 'assets/testigos.webp',
-            alt: 'El mensajero y el pastor comparecen ante Edipo.',
+            map: { routes: ['mensajero'], active: ['corinto'], card: card('testigos', 'corinto', 'Corinto · el mensajero') },
           },
           {
             label: 'Anagnórisis',
             text: 'El reconocimiento: gracias al pastor, Edipo descubre quién es.',
-            image: 'assets/mascara.webp',
-            alt: 'Máscara trágica con una grieta junto al ojo.',
+            map: { routes: LOOP, active: ['tebas'], card: card('mascara', 'tebas') },
           },
         ],
       },
@@ -438,11 +497,11 @@
           'Peripecia y anagnórisis son términos de la Poética de Aristóteles, que usa justamente Edipo rey como ejemplo. «Ironía trágica» es un término crítico posterior.',
           '«Ironía trágica»: cuando Edipo maldice al asesino, el público intuye que se maldice a sí mismo.',
           '«Peripecia»: el mensajero de Corinto viene a quitarle un miedo y le revela algo peor.',
-          '«Anagnórisis»: el paso de la ignorancia al conocimiento; con el pastor, Edipo reconoce quién es.',
+          '«Anagnórisis»: el paso de la ignorancia al conocimiento; con el pastor, Edipo reconoce quién es y el círculo del mapa se completa.',
           'Aristóteles relaciona la tragedia con la compasión, el temor y la catarsis; qué significa exactamente la catarsis se sigue discutiendo.',
         ],
         ask: '«¿En qué momento es responsable Edipo de cómo trata a los demás?»',
-        bridge: 'La historia de Edipo no terminó con Sófocles. Veamos tres lecturas posteriores.',
+        bridge: 'La historia de Edipo no terminó con Sófocles. Veamos hacia dónde siguió.',
       },
       refs: [1, 6],
     },
@@ -451,6 +510,7 @@
       aspect: 'intertextualidad',
       title: 'Tres maneras de leer después de Sófocles',
       lead: 'No es lo mismo compartir un mito, parecerse o ser leído por otro autor.',
+      map: { focus: LOOP_PLACES },
       interaction: {
         type: 'tabs',
         label: 'Elegir lectura',
@@ -458,32 +518,37 @@
           {
             label: 'Antígona',
             heading: 'Parentesco mítico',
-            text: 'La hija de Edipo decide sepultar a su hermano Polinices y enfrenta a la familia con el poder.',
-            image: 'assets/antigona.webp',
-            alt: 'Recreación simbólica de Antígona con una urna.',
+            text: 'La hija de Edipo sepulta a su hermano y enfrenta a la familia con el poder.',
+            map: { focus: ['tebas', 'citeron'], active: ['tebas'], card: card('antigona', 'tebas', 'Tebas · la generación siguiente') },
+          },
+          {
+            label: 'Edipo en Colono',
+            heading: 'El mismo mito, otra obra',
+            text: 'En otra tragedia, Edipo llega ciego y desterrado a Colono, junto a Atenas.',
+            map: { focus: ['tebas', 'colono'], travel: ['colono'], active: ['colono'], card: card('colono', 'colono') },
           },
           {
             label: 'La vida es sueño',
             heading: 'Comparación',
-            text: 'Segismundo vive encerrado por una predicción, pero sus decisiones modifican el desenlace.',
-            plate: { title: 'La vida es sueño', meta: 'Pedro Calderón de la Barca · siglo XVII' },
+            text: 'Una predicción encierra a Segismundo, pero sus decisiones cambian el final.',
+            map: { card: card('segismundo', null, 'Fuera del mapa · Polonia, en la obra de Calderón') },
           },
           {
             label: 'Freud y Hamlet',
             heading: 'Recepción',
             text: 'Un lector moderno relaciona dos tragedias, Edipo rey y Hamlet, desde su propia teoría.',
-            plate: { title: 'La interpretación de los sueños', meta: 'Sigmund Freud · 1900' },
+            map: { card: card('hamlet', null, 'Fuera del mapa · Viena, 1900, y la Dinamarca de Hamlet') },
           },
         ],
       },
       notes: {
-        minutes: 1.25,
+        minutes: 1.5,
         say: [
           'Tres relaciones distintas con la obra: parentesco, comparación y recepción.',
-          '«Antígona»: Sófocles la compuso por separado, pero pertenece al mismo ciclo mítico tebano, como Edipo en Colono. La hija de Edipo decide sepultar a su hermano Polinices contra la orden del poder.',
+          '«Antígona»: Sófocles la compuso por separado, pero pertenece al mismo ciclo mítico tebano. La hija de Edipo decide sepultar a su hermano Polinices contra la orden del poder.',
+          '«Edipo en Colono»: otra tragedia de Sófocles, también compuesta por separado. Ahí Edipo, ciego y desterrado, llega a Colono, el pueblo natal del autor. En Edipo rey ese viaje no ocurre: solo se pide.',
           '«La vida es sueño»: en la obra de Calderón, el rey Basilio encierra a su hijo Segismundo por un pronóstico astrológico. A diferencia de Edipo, el desenlace deja margen a la elección moral.',
-          '«Freud y Hamlet»: en La interpretación de los sueños, Freud relaciona expresamente ambas obras. El complejo de Edipo pertenece a la lectura psicoanalítica moderna: no describe la intención de Sófocles ni es una ley psicológica demostrada.',
-          'Hamlet también investiga la muerte de un rey; la semejanza no prueba que Shakespeare dependa de Sófocles.',
+          '«Freud y Hamlet»: en La interpretación de los sueños, Freud relaciona expresamente ambas obras. El complejo de Edipo pertenece a la lectura psicoanalítica moderna: no describe la intención de Sófocles ni es una ley psicológica demostrada. Hamlet también investiga la muerte de un rey; la semejanza no prueba dependencia directa.',
         ],
         bridge: 'Y hoy, ¿qué nos dice esta historia? Pensemos en un caso.',
       },
@@ -492,10 +557,10 @@
     {
       id: 'actualidad',
       aspect: 'intertextualidad',
-      layout: 'text',
       title: '¿Quién debe investigar?',
       lead: 'Una institución descubre que su director podría estar implicado en la crisis que él investiga.',
       question: '¿Quién debería dirigir la investigación?',
+      map: { focus: LOOP_PLACES, routes: LOOP, active: ['tebas'], dim: true },
       interaction: {
         type: 'steps',
         label: 'Volver a la obra',
@@ -503,10 +568,12 @@
           {
             label: 'Volver a Tebas',
             text: 'Edipo escucha al pastor, pero antes acusa a Creonte.',
+            map: { focus: ['tebas', 'citeron', 'delfos'], dim: false, card: card('testigos', 'tebas') },
           },
           {
             label: 'El final',
-            text: 'Edipo pide el destierro, pero la obra no lo ejecuta: Creonte quiere consultar al dios.',
+            text: 'Edipo pide el destierro, pero la obra no lo ejecuta en escena.',
+            map: { focus: ['tebas'], travel: ['salida'], dim: false, card: card('broches', 'tebas') },
           },
         ],
       },
@@ -517,7 +584,7 @@
           'Hacer la pregunta y pedir dos o tres respuestas breves.',
           '«Volver a Tebas»: leer la frase y relacionarla con las respuestas.',
           '«Su insistencia permite conocer la verdad. Su poder también le permite intimidar a quienes deben contarla».',
-          '«El final»: Edipo pide ser desterrado, pero la obra no muestra el destierro: Creonte prefiere consultar al dios.',
+          '«El final»: en el mapa, la flecha sale de Tebas y no llega a ningún lado. Edipo pide ser desterrado, pero la obra no muestra el destierro: Creonte prefiere consultar al dios.',
           'Agradecer y abrir el espacio de preguntas.',
         ],
         ask: '«¿Quién debería dirigir la investigación?»',
@@ -533,7 +600,8 @@
       lead: 'Texto de la tragedia, comentario filológico, contexto histórico y lecturas comparadas.',
       backTo: 'actualidad',
       credit:
-        'Ilustraciones generadas para esta exposición, inspiradas en la cerámica griega de figuras rojas. No reproducen piezas arqueológicas.',
+        'Ilustraciones y mapa elaborados para esta exposición, inspirados en la cerámica griega de figuras rojas. No reproducen piezas arqueológicas; el mapa es aproximado.',
+      map: { focus: LOOP_PLACES, routes: LOOP, dim: true },
       notes: {
         minutes: 0.25,
         say: [
@@ -545,7 +613,7 @@
     },
   ];
 
-  var content = { aspects: aspects, sources: sources, slides: slides };
+  var content = { aspects: aspects, sources: sources, slides: slides, timeline: timeline };
 
   if (typeof module === 'object' && module.exports) {
     module.exports = content;

@@ -6,6 +6,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const content = require('../slides.js');
+const map = require('../map.js');
 
 const ROOT = path.join(__dirname, '..');
 const CONSIGNA = ['contexto', 'autor', 'resena', 'analisis', 'intertextualidad'];
@@ -32,13 +33,15 @@ function words(text) {
   return text.trim().split(/\s+/).length;
 }
 
+function scenesOf(slide) {
+  return [slide.map].concat(itemsOf(slide).map((item) => item.map)).filter(Boolean);
+}
+
 function imagesOf(slide) {
-  const images = [];
-  if (slide.image) images.push({ src: slide.image, alt: slide.alt });
-  itemsOf(slide).forEach((item) => {
-    if (item.image) images.push({ src: item.image, alt: item.alt });
-  });
-  return images;
+  return scenesOf(slide)
+    .map((scene) => scene.card)
+    .filter(Boolean)
+    .map((card) => ({ src: card.image, alt: card.alt }));
 }
 
 test('slides have unique, stable, lowercase ids', () => {
@@ -133,4 +136,32 @@ test('no exact premiere date is presented as a fact', () => {
       assert.doesNotMatch(text, /\b429\b/, `${slide.id}: ${text}`);
     });
   });
+});
+
+test('map scenes only use known places, routes and timeline events', () => {
+  const events = content.timeline.events.map((event) => event.id);
+  content.slides.forEach((slide) => {
+    assert.ok(slide.map, `${slide.id} has no map scene`);
+    scenesOf(slide).forEach((scene) => {
+      (scene.focus || []).concat(scene.active || []).forEach((id) => assert.ok(map.places[id], `${slide.id}: place ${id}`));
+      (scene.routes || []).concat(scene.travel || []).forEach((id) => assert.ok(map.routes[id], `${slide.id}: route ${id}`));
+      if (scene.card && scene.card.at) assert.ok(map.places[scene.card.at], `${slide.id}: card at ${scene.card.at}`);
+      if (scene.card && !scene.card.at) assert.ok(scene.card.caption, `${slide.id}: off-map card needs a caption`);
+      if (scene.numbers) assert.ok(['chronology', 'discovery'].includes(scene.numbers));
+    });
+    (slide.timeline || []).forEach((id) => assert.ok(events.includes(id), `${slide.id}: timeline ${id}`));
+  });
+});
+
+test('the witnesses retrace the journey backwards, step by step', () => {
+  const travels = (id) => content.slides.find((slide) => slide.id === id).interaction.items.map((item) => (item.map && item.map.travel) || []);
+  assert.deepEqual(travels('cruce'), [['layo'], ['oraculo', 'huida']]);
+  assert.deepEqual(travels('testigos'), [['mensajero'], ['pastor'], []]);
+});
+
+test('the exile is drawn as a request that goes nowhere', () => {
+  const ending = content.slides.find((slide) => slide.id === 'actualidad').interaction.items[1];
+  assert.deepEqual(ending.map.travel, ['salida']);
+  assert.equal(map.routes.salida.to, undefined);
+  assert.equal(map.routes.salida.kind, 'request');
 });

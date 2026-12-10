@@ -53,7 +53,7 @@
     tebas: { name: 'Tebas', at: [23.32, 38.32], label: 'right' },
     delfos: { name: 'Delfos', at: [22.5, 38.48], label: 'left' },
     cruce: { name: 'Cruce de tres caminos', at: [22.68, 38.45], label: 'below' },
-    citeron: { name: 'Monte Citerón', at: [23.25, 38.19], label: 'right', kind: 'mountain' },
+    citeron: { name: 'Monte Citerón', short: 'Citerón', at: [23.25, 38.19], label: 'right', kind: 'mountain' },
     corinto: { name: 'Corinto', at: [22.88, 37.91], label: 'below' },
     atenas: { name: 'Atenas', at: [23.73, 37.97], label: 'right' },
     colono: { name: 'Colono', at: [23.7, 38.01], label: 'left' },

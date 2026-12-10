@@ -1,5 +1,5 @@
 /*
- * Deck controller and view. The pure part (createDeck, parseHash, keyAction)
+ * Deck controller and view. The pure part (createDeck, sceneFor, parseHash, keyAction)
  * is exported for node tests; the DOM part runs only in the browser.
  * One controller owns { slideId, step }; every view is derived from it.
  */
@@ -118,9 +118,52 @@
     return action;
   }
 
+  function addUnique(list, values) {
+    (values || []).forEach(function (value) {
+      if (list.indexOf(value) < 0) list.push(value);
+    });
+  }
+
+  /*
+   * Map scene for a slide at a step. Steps accumulate what earlier steps
+   * revealed; tabs show only the selected tab. Only the newest step travels.
+   */
+  function sceneFor(slide, step) {
+    var base = slide.map || {};
+    var scene = {
+      focus: (base.focus || []).slice(),
+      routes: [],
+      travel: [],
+      active: (base.active || []).slice(),
+      card: base.card || null,
+      numbers: base.numbers || null,
+      dim: Boolean(base.dim),
+    };
+    addUnique(scene.routes, base.routes);
+    addUnique(scene.routes, base.travel);
+    if (step === 0) addUnique(scene.travel, base.travel);
+    var items = slide.interaction ? slide.interaction.items : [];
+    var applied = [];
+    if (slide.interaction) applied = slide.interaction.type === 'tabs' ? [items[step]] : items.slice(0, step);
+    applied.forEach(function (item, i) {
+      var map = item && item.map;
+      if (!map) return;
+      if (map.focus) scene.focus = map.focus.slice();
+      if (map.active) scene.active = map.active.slice();
+      if (map.card !== undefined) scene.card = map.card;
+      if (map.numbers !== undefined) scene.numbers = map.numbers;
+      if (map.dim !== undefined) scene.dim = map.dim;
+      addUnique(scene.routes, map.routes);
+      addUnique(scene.routes, map.travel);
+      if (i === applied.length - 1) addUnique(scene.travel, map.travel);
+    });
+    return scene;
+  }
+
   var api = {
     createDeck: createDeck,
     maxStep: maxStep,
+    sceneFor: sceneFor,
     parseHash: parseHash,
     keyAction: keyAction,
     NAV_GUARD_MS: NAV_GUARD_MS,
@@ -147,6 +190,11 @@
     var ui = {
       app: byId('app'),
       stage: byId('stage'),
+      panel: byId('panel'),
+      mapLayer: byId('map-layer'),
+      card: byId('map-card'),
+      leader: byId('map-leader'),
+      timeline: byId('timeline'),
       track: byId('aspect-track'),
       progress: byId('progress-bar'),
       counter: byId('counter'),
@@ -164,11 +212,13 @@
       printDeck: byId('print-deck'),
     };
     var reducedMotion = win.matchMedia('(prefers-reduced-motion: reduce)');
+    var compact = win.matchMedia('(max-width: 759px)');
     var deck = createDeck(slides, { startId: parseHash(win.location.hash) });
     var view = null;
     var fadeTimer = null;
     var jumpedFromIndex = false;
     var endTimes = cumulativeEndTimes();
+    var mapView = null;
 
     function byId(id) {
       return doc.getElementById(id);
@@ -209,77 +259,11 @@
       return slide.interaction ? slide.interaction.items : [];
     }
 
-    function mediaFor(slide, step) {
-      var list = items(slide);
-      if (slide.interaction && slide.interaction.type === 'tabs') {
-        var selected = list[step];
-        if (selected.image) return { image: selected.image, alt: selected.alt };
-        if (selected.plate) return { plate: selected.plate };
-      } else {
-        for (var i = Math.min(step, list.length) - 1; i >= 0; i -= 1) {
-          if (list[i].image) return { image: list[i].image, alt: list[i].alt };
-        }
-      }
-      return slide.image ? { image: slide.image, alt: slide.alt, caption: slide.caption } : null;
-    }
-
-    function hasMedia(slide) {
-      if (slide.layout === 'text' || slide.layout === 'sources') return false;
-      if (slide.image) return true;
-      return items(slide).some(function (item) {
-        return item.image || item.plate;
-      });
-    }
-
-    /* ---------- media ---------- */
-
-    function mediaKey(media) {
-      if (!media) return '';
-      return media.image ? media.image : 'plate:' + media.plate.title;
-    }
-
-    function buildMediaContent(media) {
-      if (media.plate) {
-        return h('div', { class: 'plate', role: 'img', 'aria-label': media.plate.title + '. ' + media.plate.meta }, [
-          h('p', { class: 'plate-title', text: media.plate.title }),
-          h('p', { class: 'plate-meta', text: media.plate.meta }),
-        ]);
-      }
-      var frame = h('div', { class: 'media-frame' });
-      var img = h('img', { src: media.image, alt: media.alt, decoding: 'async' });
-      img.addEventListener('error', function () {
-        frame.classList.add('is-missing');
-        frame.appendChild(h('p', { class: 'media-fallback', text: media.alt }));
-      });
-      frame.appendChild(img);
-      if (media.caption) frame.appendChild(h('p', { class: 'media-caption', text: media.caption }));
-      return frame;
-    }
-
-    function createMedia(slide) {
-      var figure = h('figure', { class: 'slide-media' });
-      var currentKey = null;
-      return {
-        el: figure,
-        update: function (step, animate) {
-          var media = mediaFor(slide, step);
-          var key = mediaKey(media);
-          if (key === currentKey) return;
-          currentKey = key;
-          figure.replaceChildren();
-          if (!media) return;
-          var node = buildMediaContent(media);
-          if (animate) node.classList.add('is-entering');
-          figure.appendChild(node);
-        },
-      };
-    }
-
     /* ---------- interactions ---------- */
 
     function createTabs(slide) {
       var interaction = slide.interaction;
-      var panelId = 'panel-' + slide.id;
+      var panelId = 'tabpanel-' + slide.id;
       var tabs = [];
       var tablist = h('div', { class: 'choices', role: 'tablist', 'aria-label': interaction.label });
       interaction.items.forEach(function (item, i) {
@@ -310,12 +294,11 @@
         tabs[target].focus();
         deck.setStep(target);
       });
-      var heading = h('p', { class: 'panel-heading' });
-      var text = h('p', { class: 'panel-text' });
-      var panel = h('div', { class: 'panel', role: 'tabpanel', id: panelId, tabindex: '0' }, [heading, text]);
-      var el = h('div', { class: 'interaction interaction--tabs' }, [tablist, panel]);
+      var heading = h('p', { class: 'tab-heading' });
+      var text = h('p', { class: 'tab-text' });
+      var panel = h('div', { class: 'tabpanel', role: 'tabpanel', id: panelId, tabindex: '0' }, [heading, text]);
       return {
-        el: el,
+        el: h('div', { class: 'interaction interaction--tabs' }, [tablist, panel]),
         update: function (step, animate) {
           var item = interaction.items[step];
           tabs.forEach(function (tab, i) {
@@ -347,17 +330,16 @@
         buttons.push({ button: button, mark: mark });
         group.appendChild(button);
         var reveal = h('li', { class: 'reveal', hidden: true }, [
-          item.heading ? h('p', { class: 'reveal-heading', text: item.heading }) : null,
-          h('p', { class: 'reveal-text', text: item.text }),
+          item.heading ? h('span', { class: 'reveal-heading', text: item.heading }) : null,
+          h('span', { class: 'reveal-text', text: item.text }),
         ]);
         reveals.push(reveal);
         list.appendChild(reveal);
       });
       var live = h('p', { class: 'sr-only', 'aria-live': 'polite' });
-      var el = h('div', { class: 'interaction interaction--steps' }, [group, list, live]);
       var shown = 0;
       return {
-        el: el,
+        el: h('div', { class: 'interaction interaction--steps' }, [group, list, live]),
         update: function (step, animate) {
           buttons.forEach(function (entry, i) {
             var revealed = i < step;
@@ -366,9 +348,8 @@
           });
           reveals.forEach(function (reveal, i) {
             var visible = i < step;
-            var isNew = visible && i >= shown;
             reveal.hidden = !visible;
-            if (animate && isNew) restartAnimation(reveal);
+            if (animate && visible && i >= shown) restartAnimation(reveal);
           });
           if (step > shown && animate) live.textContent = interaction.items[step - 1].text;
           shown = step;
@@ -383,7 +364,7 @@
       el.classList.add('is-entering');
     }
 
-    /* ---------- slide ---------- */
+    /* ---------- slide panel ---------- */
 
     function buildSources(slide) {
       var list = h('ol', { class: 'sources' });
@@ -405,16 +386,20 @@
       return [list, h('div', { class: 'sources-foot' }, [h('p', { class: 'credit', text: slide.credit }), back])];
     }
 
-    function buildSlide(slide) {
+    function buildSlide(slide, index) {
       var aspect = aspects[slide.aspect];
       var layout = slide.layout || 'split';
-      var media = hasMedia(slide) ? createMedia(slide) : null;
       var interaction = null;
-      if (slide.interaction) {
-        interaction = slide.interaction.type === 'tabs' ? createTabs(slide) : createSteps(slide);
+      if (slide.interaction) interaction = slide.interaction.type === 'tabs' ? createTabs(slide) : createSteps(slide);
+      var kicker = null;
+      if (layout !== 'cover' && aspect.label !== slide.title) {
+        kicker = h('p', { class: 'slide-kicker' }, [
+          h('span', { class: 'slide-number', text: String(index + 1).padStart(2, '0') }),
+          aspect.label,
+        ]);
       }
-      var text = h('div', { class: 'slide-text' }, [
-        layout === 'cover' || aspect.label === slide.title ? null : h('p', { class: 'slide-kicker', text: aspect.label }),
+      var el = h('article', { class: 'slide slide--' + layout, 'aria-labelledby': 'slide-title' }, [
+        kicker,
         h('h1', { class: 'slide-title', id: 'slide-title', tabindex: '-1', text: slide.title }),
         slide.subtitle ? h('p', { class: 'slide-subtitle', text: slide.subtitle }) : null,
         slide.lead ? h('p', { class: 'slide-lead', text: slide.lead }) : null,
@@ -440,20 +425,56 @@
         interaction ? interaction.el : null,
       ]);
       if (layout === 'sources') buildSources(slide).forEach(function (node) {
-        text.appendChild(node);
+        el.appendChild(node);
       });
-      var el = h(
-        'article',
-        { class: 'slide slide--' + layout + (media ? ' has-media' : ''), 'aria-labelledby': 'slide-title' },
-        [text, media ? media.el : null]
-      );
       return {
         el: el,
+        layout: layout,
         update: function (step, animate) {
           if (interaction) interaction.update(step, animate);
-          if (media) media.update(step, animate);
         },
       };
+    }
+
+    /* ---------- timeline ---------- */
+
+    function renderTimeline(slide) {
+      var shown = slide.timeline || [];
+      ui.timeline.hidden = shown.length === 0;
+      ui.app.classList.toggle('has-timeline', shown.length > 0);
+      if (!shown.length) return;
+      var data = content.timeline;
+      var span = data.start - data.end;
+      var events = data.events.filter(function (event) {
+        return shown.indexOf(event.id) >= 0;
+      });
+      var row = 0;
+      var list = h(
+        'ol',
+        { class: 'timeline-events' },
+        events.map(function (event) {
+          if (event.from) {
+            var from = (data.start - event.from) / span;
+            var to = (data.start - event.to) / span;
+            return h('li', { class: 'timeline-range', style: '--from:' + from + ';--to:' + to }, [
+              h('span', { class: 'timeline-text', text: event.label + ' (' + event.from + '–' + event.to + ' a. C.)' }),
+            ]);
+          }
+          row += 1;
+          return h('li', {
+            class: 'timeline-event timeline-event--' + (row % 2 ? 'near' : 'far'),
+            style: '--at:' + (data.start - event.year) / span,
+          }, [h('span', { class: 'timeline-text' }, [h('strong', { class: 'timeline-year', text: event.year + ' a. C.' }), ' · ' + event.label])]);
+        })
+      );
+      var ticks = [];
+      for (var year = data.start; year >= data.end; year -= 25) {
+        ticks.push(h('span', { class: 'timeline-tick', style: '--at:' + (data.start - year) / span }));
+      }
+      ui.timeline.replaceChildren(
+        h('p', { class: 'timeline-title', text: 'Siglo V a. C.' }),
+        h('div', { class: 'timeline-track' }, [h('div', { class: 'timeline-axis', 'aria-hidden': 'true' }, ticks), list])
+      );
     }
 
     /* ---------- chrome: track, counter, notes, index ---------- */
@@ -487,10 +508,7 @@
     function notesContent(slide, index, forPrint) {
       var notes = slide.notes;
       var nodes = [
-        h('p', { class: 'notes-time' }, [
-          'Tiempo: ≈ ' + formatMinutes(notes.minutes) + ' min',
-          ' · Al terminar: ' + formatMinutes(endTimes[index]),
-        ]),
+        h('p', { class: 'notes-time', text: 'Tiempo: ≈ ' + formatMinutes(notes.minutes) + ' min · Al terminar: ' + formatMinutes(endTimes[index]) }),
         h(
           'ul',
           { class: 'notes-say' },
@@ -518,7 +536,6 @@
     function setNotesOpen(open, restoreFocus) {
       ui.notes.hidden = !open;
       ui.notesButton.setAttribute('aria-expanded', String(open));
-      ui.app.classList.toggle('notes-open', open);
       if (open) ui.notesClose.focus();
       else if (restoreFocus) ui.notesButton.focus();
     }
@@ -542,8 +559,7 @@
       var currentId = deck.state().slideId;
       var current = null;
       Array.prototype.forEach.call(ui.indexList.querySelectorAll('.index-item'), function (button) {
-        var isCurrent = button.getAttribute('data-id') === currentId;
-        if (isCurrent) {
+        if (button.getAttribute('data-id') === currentId) {
           button.setAttribute('aria-current', 'page');
           current = button;
         } else {
@@ -566,10 +582,18 @@
     function focusTitle() {
       var title = byId('slide-title');
       if (title) title.focus({ preventScroll: true });
-      ui.stage.scrollTop = 0;
+      ui.panel.scrollTop = 0;
     }
 
     /* ---------- print guide ---------- */
+
+    function firstCard(slide) {
+      for (var step = 0; step <= maxStep(slide); step += 1) {
+        var scene = sceneFor(slide, step);
+        if (scene.card) return scene.card;
+      }
+      return null;
+    }
 
     function buildPrintGuide() {
       var total = endTimes[endTimes.length - 1];
@@ -582,12 +606,12 @@
               slides.length +
               ' pantallas · duración estimada ' +
               formatMinutes(total) +
-              ' min. Flechas o Av Pág / Re Pág para avanzar; cada botón de la pantalla revela un paso y nunca avanza solo.',
+              ' min. Flechas o Av Pág / Re Pág para avanzar; cada botón de la pantalla revela un paso o un recorrido del mapa y nunca avanza solo.',
           }),
         ])
       );
       slides.forEach(function (slide, index) {
-        var media = mediaFor(slide, 0);
+        var picture = firstCard(slide);
         var stateLines = items(slide).map(function (item) {
           return h('li', null, [h('strong', { text: item.label + ': ' }), (item.heading ? item.heading + '. ' : '') + item.text]);
         });
@@ -603,7 +627,7 @@
           h('section', { class: 'print-slide' }, [
             h('p', { class: 'print-kicker', text: index + 1 + ' · ' + aspects[slide.aspect].label }),
             h('h2', { text: slide.title }),
-            media && media.image ? h('img', { class: 'print-image', src: media.image, alt: media.alt }) : null,
+            picture ? h('img', { class: 'print-image', src: picture.image, alt: picture.alt }) : null,
             screen.length ? h('h3', { text: 'En pantalla' }) : null,
             screen.length ? h('ul', null, screen) : null,
             stateLines.length ? h('h3', { text: 'Botones' }) : null,
@@ -615,6 +639,41 @@
       });
     }
 
+    /* ---------- map ---------- */
+
+    function mapLayout() {
+      var host = ui.mapLayer.getBoundingClientRect();
+      if (compact.matches) {
+        return { compact: true, left: 12, right: host.width - 12, top: 12, bottom: host.height - 12, gap: 16, width: host.width };
+      }
+      var panel = ui.panel.getBoundingClientRect();
+      var bottom = host.height - 24;
+      if (!ui.timeline.hidden) bottom = ui.timeline.getBoundingClientRect().top - host.top - 16;
+      return {
+        compact: false,
+        left: panel.right - host.left + 28,
+        right: host.width - 28,
+        top: 24,
+        bottom: bottom,
+        gap: 36,
+        width: host.width,
+      };
+    }
+
+    function createMap() {
+      if (!root.gsap || !root.MotionPathPlugin || !root.DrawSVGPlugin || !root.EdipoMap || !root.EdipoMapView) {
+        ui.app.classList.add('no-map');
+        return null;
+      }
+      return root.EdipoMapView.create({
+        data: root.EdipoMap,
+        host: ui.mapLayer,
+        card: ui.card,
+        leader: ui.leader,
+        layout: mapLayout,
+      });
+    }
+
     /* ---------- render ---------- */
 
     function render(change) {
@@ -623,26 +682,29 @@
       var animate = change !== 'init' && !reducedMotion.matches;
       if (change === 'step' && view) {
         view.update(state.step, animate);
-        return;
+      } else {
+        win.clearTimeout(fadeTimer);
+        view = buildSlide(slide, state.index);
+        view.update(state.step, false);
+        ui.panel.replaceChildren(view.el);
+        ui.app.setAttribute('data-layout', view.layout);
+        renderTimeline(slide);
+        if (animate) {
+          var entering = view.el;
+          entering.classList.add('is-entering');
+          fadeTimer = win.setTimeout(function () {
+            entering.classList.remove('is-entering');
+          }, FADE_MS);
+        }
+        updateChrome(state);
+        if (change !== 'init' && !ui.dialog.open) focusTitle();
+        try {
+          win.history.replaceState(null, '', '#slide=' + slide.id);
+        } catch (error) {
+          /* Some browsers refuse replaceState on file://; the deck still works. */
+        }
       }
-      win.clearTimeout(fadeTimer);
-      view = buildSlide(slide);
-      view.update(state.step, false);
-      ui.stage.replaceChildren(view.el);
-      if (animate) {
-        view.el.classList.add('is-entering');
-        var entering = view.el;
-        fadeTimer = win.setTimeout(function () {
-          entering.classList.remove('is-entering');
-        }, FADE_MS);
-      }
-      updateChrome(state);
-      if (change !== 'init' && !ui.dialog.open) focusTitle();
-      try {
-        win.history.replaceState(null, '', '#slide=' + slide.id);
-      } catch (error) {
-        /* file:// in some browsers refuses replaceState; the deck still works. */
-      }
+      if (mapView) mapView.show(sceneFor(slide, state.step), { animate: animate });
     }
 
     /* ---------- wiring ---------- */
@@ -704,6 +766,14 @@
       if (id) deck.goTo(id);
     });
 
+    var resizeFrame = null;
+    win.addEventListener('resize', function () {
+      if (resizeFrame) win.cancelAnimationFrame(resizeFrame);
+      resizeFrame = win.requestAnimationFrame(function () {
+        if (mapView) mapView.relayout();
+      });
+    });
+
     deck.subscribe(function (state, change) {
       render(change);
     });
@@ -712,6 +782,7 @@
     buildIndex();
     buildPrintGuide();
     setupFullscreen();
+    mapView = createMap();
     render('init');
     ui.app.classList.add('is-ready');
   }

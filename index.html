@@ -7,7 +7,12 @@
   <meta name="description" content="Presentación interactiva de Edipo rey, de Sófocles: contexto, autor, reseña, análisis e intertextualidad.">
   <title>Edipo rey · ¿Quién investiga a quién?</title>
   <link rel="stylesheet" href="styles.css">
+  <script src="vendor/gsap/gsap.min.js" defer></script>
+  <script src="vendor/gsap/MotionPathPlugin.min.js" defer></script>
+  <script src="vendor/gsap/DrawSVGPlugin.min.js" defer></script>
   <script src="slides.js" defer></script>
+  <script src="map.js" defer></script>
+  <script src="map-view.js" defer></script>
   <script src="app.js" defer></script>
 </head>
 <body>
@@ -21,9 +26,19 @@
     </header>
 
     <main id="stage" class="stage">
-      <noscript>
-        <p class="noscript">Esta presentación necesita JavaScript. Abre <code>index.html</code> en un navegador actualizado.</p>
-      </noscript>
+      <div id="panel" class="text-panel">
+        <noscript>
+          <p class="noscript">Esta presentación necesita JavaScript. Abre <code>index.html</code> en un navegador actualizado.</p>
+        </noscript>
+      </div>
+      <div id="map-layer" class="map-layer" role="img" aria-label="Mapa ilustrativo de Grecia central."></div>
+      <svg id="map-leader" class="map-leader" aria-hidden="true" focusable="false" data-state="hidden"><line></line><circle r="4"></circle></svg>
+      <figure id="map-card" class="map-card" hidden>
+        <img alt="" decoding="async">
+        <p class="map-card-fallback"></p>
+        <figcaption></figcaption>
+      </figure>
+      <section id="timeline" class="timeline" aria-label="Línea de tiempo" hidden></section>
     </main>
 
     <nav class="controls" aria-label="Controles de la presentación">
