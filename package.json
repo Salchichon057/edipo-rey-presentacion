@@ -1,0 +1,12 @@
+{
+  "name": "edipo-rey-presentation",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Presentación interactiva de Edipo rey (Sófocles) en HTML, CSS y JavaScript, sin dependencias.",
+  "scripts": {
+    "test": "node --test \"tests/**/*.test.js\""
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

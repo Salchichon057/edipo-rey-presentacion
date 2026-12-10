@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="description" content="Presentación interactiva de Edipo rey, de Sófocles: contexto, autor, reseña, análisis e intertextualidad.">
+  <title>Edipo rey · ¿Quién investiga a quién?</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="slides.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <div id="app" class="app">
+    <header class="deck-header">
+      <p class="deck-brand"><span class="deck-brand-title">Edipo rey</span> · Sófocles</p>
+      <nav aria-label="Partes de la exposición">
+        <ol id="aspect-track" class="aspect-track"></ol>
+      </nav>
+      <div class="progress" aria-hidden="true"><div id="progress-bar" class="progress-bar"></div></div>
+    </header>
+
+    <main id="stage" class="stage">
+      <noscript>
+        <p class="noscript">Esta presentación necesita JavaScript. Abre <code>index.html</code> en un navegador actualizado.</p>
+      </noscript>
+    </main>
+
+    <nav class="controls" aria-label="Controles de la presentación">
+      <button id="btn-prev" class="control" type="button"><span aria-hidden="true">←</span> Anterior</button>
+      <p id="counter" class="counter" aria-live="polite"></p>
+      <button id="btn-next" class="control control--primary" type="button">Siguiente <span aria-hidden="true">→</span></button>
+      <span class="controls-spacer"></span>
+      <button id="btn-index" class="control" type="button" aria-haspopup="dialog" aria-expanded="false">Índice</button>
+      <button id="btn-notes" class="control" type="button" aria-expanded="false" aria-controls="notes-panel">Notas</button>
+      <button id="btn-fullscreen" class="control" type="button" aria-pressed="false">Pantalla completa</button>
+    </nav>
+
+    <aside id="notes-panel" class="notes" aria-labelledby="notes-title" hidden>
+      <div class="notes-head">
+        <h2 id="notes-title">Notas del expositor</h2>
+        <button id="notes-close" class="control" type="button">Cerrar</button>
+      </div>
+      <div id="notes-body" class="notes-body"></div>
+    </aside>
+  </div>
+
+  <dialog id="index-dialog" class="index-dialog" aria-labelledby="index-title">
+    <div class="index-head">
+      <h2 id="index-title">Índice</h2>
+      <button id="index-close" class="control" type="button">Cerrar</button>
+    </div>
+    <ol id="index-list" class="index-list"></ol>
+  </dialog>
+
+  <div id="print-deck" class="print-deck"></div>
+</body>
+</html>
