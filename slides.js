@@ -63,8 +63,8 @@
       n: 7,
       author: 'Geoffrey Steadman',
       title: 'Sophocles’ Oedipus Tyrannus',
-      note: 'Texto griego y comentario; segmentación de la obra.',
-      url: 'https://geoffreysteadman.com/wp-content/uploads/2025/01/oedipus.05jan25.pdf',
+      note: 'Texto griego y comentario (PDF en la página del autor); segmentación de la obra.',
+      url: 'https://geoffreysteadman.com/sophocles/',
     },
     {
       n: 8,
