@@ -361,7 +361,7 @@
           '«Mensajero»: para tranquilizarlo, el mensajero le revela que Pólibo no era su padre biológico; él mismo recibió al bebé de un pastor en el monte Citerón.',
           'Yocasta comprende antes que nadie e intenta frenar las preguntas.',
           '«Pastor»: presionado, el pastor confirma que el niño venía de la casa de Layo. En el mapa, el círculo se cierra: el viaje empezó y terminó en Tebas.',
-          '«Desenlace»: un servidor relata la muerte de Yocasta. Edipo se ciega con los broches de ella y pide partir. Creonte quiere consultar al dios: el destierro no se ejecuta en escena.',
+          '«Desenlace»: un servidor relata la muerte de Yocasta. Edipo se ciega con los broches de ella y pide el destierro. Creonte quiere consultar al dios: el destierro no se ejecuta en escena.',
           '«El mensajero viene a aliviar un temor y abre uno mayor».',
         ],
         bridge: '¿Cómo construyó Sófocles esta caída? Veamos la estructura.',

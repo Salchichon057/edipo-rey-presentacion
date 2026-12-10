@@ -43,6 +43,7 @@ Cada botón del panel revela un paso o un recorrido del mapa y nunca pasa solo a
 - **Textos, pasos, escenas del mapa y notas:** `slides.js`. Cada pantalla declara su escena (`map`): lugares enfocados, recorridos, el recorrido que se anima y la ilustración. Los pasos acumulan lo revelado; las pestañas muestran solo la elegida.
 - **Lugares y recorridos:** `map.js` (coordenadas reales aproximadas, en grados).
 - **Diseño:** `styles.css`. **Comportamiento:** `app.js` (controlador y vista) y `map-view.js` (mapa).
+- **Guía del presentador (PDF):** `odd/guide/build-guide.cjs`; los pasos para generarla están en `odd/guide/README.md`.
 - **Pruebas:** `npm test` (Node 22 o superior, sin dependencias). Comprueban el contenido, el controlador, las escenas y que los lugares caigan en tierra.
 
 ## Créditos
