@@ -120,7 +120,7 @@
       { id: 'samos', year: 440, label: 'Estratega en Samos' },
       { id: 'guerra', year: 431, label: 'Guerra del Peloponeso' },
       { id: 'epidemia', year: 430, label: 'Epidemia en Atenas' },
-      { id: 'obra', from: 450, to: 400, label: 'Edipo rey · fecha incierta' },
+      { id: 'obra', from: 450, to: 406, label: 'Edipo rey · fecha incierta' },
       { id: 'muere', year: 406, label: 'Muere Sófocles' },
     ],
   };

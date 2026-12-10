@@ -43,10 +43,11 @@ Cada botón del panel revela un paso o un recorrido del mapa y nunca pasa solo a
 - **Textos, pasos, escenas del mapa y notas:** `slides.js`. Cada pantalla declara su escena (`map`): lugares enfocados, recorridos, el recorrido que se anima y la ilustración. Los pasos acumulan lo revelado; las pestañas muestran solo la elegida.
 - **Lugares y recorridos:** `map.js` (coordenadas reales aproximadas, en grados).
 - **Diseño:** `styles.css`. **Comportamiento:** `app.js` (controlador y vista) y `map-view.js` (mapa).
-- **Pruebas:** `npm test` (Node 20 o superior, sin dependencias). Comprueban el contenido, el controlador, las escenas y que los lugares caigan en tierra.
+- **Pruebas:** `npm test` (Node 22 o superior, sin dependencias). Comprueban el contenido, el controlador, las escenas y que los lugares caigan en tierra.
 
 ## Créditos
 
 - Contenido basado en el SDD de `docs/SDD_Edipo_rey.md` y en las fuentes de la última pantalla.
-- Ilustraciones y mapa elaborados para esta exposición, inspirados en la cerámica griega de figuras rojas, generados con ChatGPT a partir de instrucciones propias. No reproducen piezas arqueológicas. El mapa es aproximado.
+- Ilustraciones generadas con ChatGPT a partir de instrucciones propias, inspiradas en la cerámica griega de figuras rojas. No reproducen piezas arqueológicas.
+- Mapa dibujado en SVG a partir de coordenadas aproximadas (`map.js`).
 - Animación: [GSAP](https://gsap.com) 3.15.1 (núcleo, MotionPathPlugin y DrawSVGPlugin), incluido sin cambios en `vendor/gsap/` bajo la [licencia estándar gratuita de GreenSock](https://gsap.com/standard-license).

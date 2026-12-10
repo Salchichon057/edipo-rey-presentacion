@@ -462,6 +462,16 @@ button {
   stroke-width: 5px;
 }
 
+/* Without GSAP the map stays off and the text uses the whole stage. */
+.no-map .map-layer {
+  display: none;
+}
+
+.no-map .text-panel {
+  width: 100%;
+  background: none;
+}
+
 /* ---------- illustration card ---------- */
 
 .map-leader {

@@ -165,3 +165,8 @@ test('the exile is drawn as a request that goes nowhere', () => {
   assert.equal(map.routes.salida.to, undefined);
   assert.equal(map.routes.salida.kind, 'request');
 });
+
+test('the play band ends no later than the death of Sophocles', () => {
+  const events = Object.fromEntries(content.timeline.events.map((event) => [event.id, event]));
+  assert.ok(events.obra.to >= events.muere.year, 'Edipo rey cannot be dated after 406 BC');
+});
